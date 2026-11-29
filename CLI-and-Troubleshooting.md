@@ -58,3 +58,9 @@ Use `--help` for all options. `--plugin` can be omitted when a `VOICE TYPE` occu
 - **TheRock runtime not found:** install it separately or set `THEROCK_ROOT`; use `start_rocm_rdna2.bat`.
 - **Executable build fails:** run `INSTALL.bat` first and check that `_env.bat` finds the selected Python environment.
 - **Old `vystup_*` / `FINAL_*` folders:** current versions use `work/<Plugin>/<VOICE TYPE>/` and `output/Sound/Voice/<Plugin>/<VOICE TYPE>/`.
+
+
+## VRAM Protection & Low-VRAM GPUs (iGPU / Older Cards)
+
+- **Built-in VRAM Guard:** If a GPU does not have enough free VRAM (such as 1–2 GB integrated Vega/Intel graphics), the GUI safely refuses to load Whisper or Qwen3-TTS into GPU memory instead of crashing the application.
+- **Recommended VRAM:** Use a GPU with at least **4–6 GB VRAM** (e.g., **AMD RX 580 8 GB** or **Vega 56/64** using the `llama-server` Vulkan build, or **RX 6600–6950 XT** using the RDNA2 ROCm build). On 1–2 GB iGPUs, switch the engine to **CPU**.
