@@ -1,51 +1,71 @@
 # Slovenský návod
 
-## Slovenčina
+GUI je dostupné **v slovenčine aj angličtine**; jazyk zmeníš v prepínači **Jazyk / Language** v hornej lište.
 
-GUI je dostupné **v slovenčine aj angličtine**; jazyk zmeníš v prepínači **Jazyk/Language**.
+---
 
-- **A — Klon z referenčného WAV:** použije nahrávku a jej prepis; voliteľne možno pridať emočné vzorky podľa `FACE`.
-- **B — Nový hlas:** vytvorí ukážku z popisu hlasu a použije ju na klonovanie replík.
-- **C — Vstavaný hlas:** vyberieš speakera a emóciu riadkov určuje CK `FACE`; možno pridať aj `SCRIPT NOTES`.
+## 1. Hlasové režimy
 
-Na Windowse spusti `INSTALL.bat`, vyber engine a potom `run.bat`. Na Linuxe priprav Python prostredie podľa návodu vyššie a spusti `./run.sh`. V oboch prípadoch sa otvorí GUI; pri režime llama-server sa server automaticky spustí po stlačení **Štart**, ak ešte nebeží. Netreba ho samostatne štartovať z konzoly. Vyber CK export, plugin, postavu a hlasový režim, potom stlač **Štart**. Výsledné WAV súbory nájdeš v `output/Sound/Voice/<Plugin>/<VOICE TYPE>/`.
+- **A — Klon z referenčného WAV:** použije tvoju nahrávku (`.wav`, ideálne 5–15 sekúnd čistej reči) a jej presný textový prepis; voliteľne možno pridať emočné vzorky podľa CK `FACE` (napr. `Happy`, `Angry`, `Sad`).
+- **B — Nový hlas (VoiceDesign):** vytvorí ukážku hlasu z textového popisu (napr. *"young confident woman, warm voice"*) a použije ju na klonovanie všetkých replík.
+- **C — Vstavaný hlas:** vyberieš predpripraveného speakera (`Serena`, `Aiden`, `Ryan` atď.) a emóciu riadkov určuje CK `FACE` (prípadne aj `SCRIPT NOTES`).
 
-### Linux: stručný postup
+---
 
-Použi Python 3.10+ (odporúčame 3.11 alebo 3.12), nainštaluj systémové balíky `python3-venv`, `python3-pip` a prípadne `libxcb-cursor0`. Z koreňového priečinka projektu vytvor virtuálne prostredie, najprv nainštaluj PyTorch podľa svojej GPU a potom závislosti projektu:
+## 2. Inštalácia a spustenie
+
+### Windows
+1. Spusti **`INSTALL.bat`** a vyber svoj engine:
+   - **NVIDIA GPU (CUDA)** — nainštaluje PyTorch CUDA + všetky režimy **A, B aj C**.
+   - **AMD RX 6000 (RDNA2)** — použi prenosný archív **`StarfieldVoiceCloner-Windows-RDNA2.7z`** s *TheRock ROCm* runtime (alebo `start_rocm_rdna2.bat`), podporuje všetky režimy **A, B aj C**.
+   - **llama-server (Vulkan / CUDA / CPU)** — funguje bez Pythonu a PyTorchu na ľubovoľnej GPU (vrátane Intel Arc a starších kariet) v režimoch **A** a **B-klon**.
+2. Spusti **`run.bat`** (alebo **`start_rocm_rdna2.bat`**). Pri režime `llama-server` sa server spustí automaticky po stlačení **Štart**.
+
+### Linux
+Použi Python 3.10+ (odporúčaný 3.11 alebo 3.12) a systémové balíky `python3-venv`, `python3-pip`, `libxcb-cursor0`:
 
 ```bash
 cd Starfield-Voice-Cloner
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip setuptools wheel
-# Najprv nainštaluj PyTorch pre NVIDIA CUDA, AMD ROCm alebo CPU; príkazy sú v návode vyššie.
+# Najprv nainštaluj PyTorch pre NVIDIA CUDA, AMD ROCm alebo CPU.
 pip install -r requirements.txt
 ./run.sh
 ```
 
-Ak chceš iba GUI a režimy A/B-klon cez vlastný/externý llama-server bez PyTorchu, namiesto plných requirements môžeš použiť `pip install -r requirements-llama.txt`. `run.sh` aktivuje existujúci `.venv` alebo `venv`, neinštaluje ho. Pri AMD ROCm over `/dev/kfd`, členstvo v skupinách `video`/`render` a použi **AMD ROCm override: Auto**; testuje sa cez **Otestovať GPU**.
+*(Ak chceš iba GUI a režimy A / B-klon cez externý `llama-server` bez PyTorchu, použi `pip install -r requirements-llama.txt`.)*
 
-### Vytvorenie `.exe`
+---
 
-`build_exe.bat` cez **PyInstaller** zostaví Windows aplikáciu z Python prostredia pripraveného cez `INSTALL.bat`. Výsledkom je celý priečinok `dist/StarfieldVoiceCloner/`, nie jeden samostatný `.exe` súbor. Build neobsahuje PyTorch ani `qwen-tts`; podporuje llama-server klonovanie v režimoch A a B-klon, ale nie režim C ani vytvorenie novej VoiceDesign vzorky.
+## 3. Pracovný postup v GUI a hromadné spracovanie
 
-### RX 6700 XT: ROCm a Vulkan
+1. **Načítanie dialógov z Creation Kitu:**
+   - **Jeden súbor (`Prehľadať…`):** Vyber exportovaný `.txt` / `.tsv` súbor z CK (alebo označ viacero súborov naraz cez `Ctrl+A`).
+   - **Celý priečinok (`Priečinok…`):** Vyber priečinok so všetkými exportami pre danú postavu (napr. 30+ questových súborov) — aplikácia ich automaticky zlúči.
+2. **Výber pluginu a postavy:**
+   - V poli **Mod / plugin** zvoľ konkrétny `.esm`/`.esp` súbor alebo **`[Všetky pluginy v dávke]`**, ktoré automaticky spracuje všetky pluginy (napr. `Starfield.esm`, `SFBGS001.esm`…) postupne jeden po druhom na jedno kliknutie.
+   - V poli **Postava** vyber `VoiceType` (napr. `NPCFSarahMorgan`).
+3. **Výkon (GPU / VRAM):**
+   - Pri dedikovanej GPU (8–12 GB VRAM) odporúčame režim **Čisto GPU (bez CPU workera)** a **Batch GPU: 8 až 10** (pri 12 GB VRAM ako RX 6700 XT drží `Batch GPU = 8–10` spotrebu bezpečne okolo 80 % VRAM).
+   - Pri AMD RX 6700 XT / 6750 XT na Windowse ponechaj **AMD ROCm override: `10.3.1`**.
+4. **Spustenie a prerušenie:**
+   - Stlač **▶ Štart**. Ak dávku zastavíš cez **■ Stop**, všetky už vygenerované repliky zostanú uložené a pri ďalšom spustení program plynule pokračuje od miesta, kde skončil.
 
-V jednom meraní bolo nameraných 40,4 replík/min pri PyTorch/ROCm/GPU a 15,1 replík/min pri llama-server/Vulkan. Je to výsledok konkrétneho počítača; výkon sa môže líšiť. Používatelia RX 6000 na Windowse môžu skúsiť [TheRock ROCm runtime](https://github.com/sebastianmechno-sys/vllm-rocm-windows-rdna2).
+---
 
+## 4. Priamy export herných súborov (`.wem` a `.ffxanim` vo Windowse)
 
-## Priamy export herných súborov (`.wem` a `.ffxanim` vo Windowse)
-
-Od verzie **v1.1.0** dokáže aplikácia vo Windowse po dokončení dávky automaticky previesť finálne 32 kHz mono `.wav` repliky priamo do herných formátov Starfieldu:
+Po vygenerovaní a normalizácii zvuku na **32 kHz mono** dokáže aplikácia vo Windowse automaticky vytvoriť hotové herné súbory pre Starfield:
 
 1. **Cesty k nástrojom (tlačidlo *Zistiť automaticky*):**
-   - **Starfield Data / priečinok modu v MO2:** Cieľový priečinok, kam sa zapíše štruktúra `Sound\Voice\<Plugin>\<VoiceType>\`.
-   - **`WwiseConsole.exe`:** Audiokinetic Wwise 2021.1.x CLI na prevod do `.wem` pomocou oficiálneho Starfield presetu `Voice Conversion`.
-   - **`CreationKit.exe`:** Starfield Creation Kit na generovanie `.ffxanim` lip-syncu.
+   - **Starfield Data / priečinok modu v MO2:** Cieľový koreňový priečinok (napr. `ModOrganizer\mods\MojMod` alebo `Starfield\Data`), kam sa uloží štruktúra `Sound\Voice\<Plugin>\<VoiceType>\`.
+   - **`WwiseConsole.exe`:** Audiokinetic Wwise 2021.1.x CLI na prevod do `.wem` cez oficiálny Starfield preset `Voice Conversion`.
+   - **`CreationKit.exe`:** Slúži na nájdenie nástrojov `Tools\LipGenerator\LipGenerator.exe` a `Tools\FaceFXfxc.exe`.
 2. **Cieľová platforma (`PC / Xbox / PS5`):**
-   - **`PC (Windows)`** — štandardný Wwise Vorbis `.wem` pre PC.
-   - **`Xbox Series X|S`** — konzolový Wwise profil pre Xbox.
-   - **`PlayStation 5`** — konzolový Wwise profil pre PS5.
+   - **`PC (Windows)`** (`Windows`) — štandardný Wwise Vorbis `.wem` pre PC.
+   - **`Xbox Series X|S`** (`XboxCreation`) — konzolový Wwise profil pre Xbox.
+   - **`PlayStation 5`** (`PS5Creation`) — konzolový Wwise profil pre PS5.
 3. **Metóda lip-syncu:**
-   - **`Auto (CK, potom LipGenerator)`** — pre vlastné `.esm/.esp` pluginy spustí `CreationKit.exe -GenerateLips` a pre základnú hru (`Starfield.esm`) alebo zvyšné repliky použije paralelný `LipGenerator.exe + ffxc.exe` na všetkých jadrách CPU.
+   - **`LipGenerator + ffxc` (Odporúčané / predvolené):** Vygeneruje `.animset` súbory cez `LipGenerator.exe` a skompiluje `.ffxanim` **paralelne na všetkých jadrách CPU** cez `ffxc.exe` bez otvárania celého Creation Kitu.
+   - **Tvár (`Auto / Žena / Muž`):** Podľa `VoiceType` automaticky zvolí `StarfieldHumanFemale.facefx` alebo `StarfieldHumanMale.facefx`.
