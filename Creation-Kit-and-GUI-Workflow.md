@@ -52,3 +52,19 @@ benchmarks.csv                               measured engine performance
 ```
 
 Rows without a usable `FULL PATH` are stored under `_no_plugin`. Old `vystup_<VT>` and `FINAL_<VT>` folders are not used; move wanted WAVs into the current `work/<Plugin>/<VOICE TYPE>/` layout if you need to reuse them.
+
+
+## Direct Game File Export (`.wem` & `.ffxanim` on Windows)
+
+In **v1.1.0+**, Windows users can optionally convert finalized 32 kHz mono WAV dialogue files directly into Starfield-ready game assets at the end of a batch run:
+
+1. **Tool Paths (Auto-detected):**
+   - **Starfield Data / MO2 mod folder:** Destination root where `Sound\Voice\<Plugin>\<VoiceType>\` will be written (leave empty to write only to `output\`).
+   - **`WwiseConsole.exe`:** Audiokinetic Wwise 2021.1.x CLI used for WAV -> `.wem` conversion via Starfield's official `Voice Conversion` preset.
+   - **`CreationKit.exe`:** Starfield Creation Kit used for `.ffxanim` lip-sync generation.
+2. **Target Platform (`PC / Xbox / PS5`):**
+   - **`PC (Windows)`** (`Windows`) — standard Wwise Vorbis `.wem` for PC.
+   - **`Xbox Series X|S`** (`XboxCreation`) — Xbox console Wwise conversion profile.
+   - **`PlayStation 5`** (`PS5Creation`) — PS5 console Wwise conversion profile.
+3. **Lip-Sync Method:**
+   - **`Auto (CK, then LipGenerator)`** — runs `CreationKit.exe -GenerateLips:<Plugin>` for custom plugins and automatically uses multi-threaded `LipGenerator.exe + ffxc.exe` across all CPU cores for base-game `Starfield.esm` or any remaining lines.

@@ -33,3 +33,19 @@ Ak chceš iba GUI a režimy A/B-klon cez vlastný/externý llama-server bez PyTo
 ### RX 6700 XT: ROCm a Vulkan
 
 V jednom meraní bolo nameraných 40,4 replík/min pri PyTorch/ROCm/GPU a 15,1 replík/min pri llama-server/Vulkan. Je to výsledok konkrétneho počítača; výkon sa môže líšiť. Používatelia RX 6000 na Windowse môžu skúsiť [TheRock ROCm runtime](https://github.com/sebastianmechno-sys/vllm-rocm-windows-rdna2).
+
+
+## Priamy export herných súborov (`.wem` a `.ffxanim` vo Windowse)
+
+Od verzie **v1.1.0** dokáže aplikácia vo Windowse po dokončení dávky automaticky previesť finálne 32 kHz mono `.wav` repliky priamo do herných formátov Starfieldu:
+
+1. **Cesty k nástrojom (tlačidlo *Zistiť automaticky*):**
+   - **Starfield Data / priečinok modu v MO2:** Cieľový priečinok, kam sa zapíše štruktúra `Sound\Voice\<Plugin>\<VoiceType>\`.
+   - **`WwiseConsole.exe`:** Audiokinetic Wwise 2021.1.x CLI na prevod do `.wem` pomocou oficiálneho Starfield presetu `Voice Conversion`.
+   - **`CreationKit.exe`:** Starfield Creation Kit na generovanie `.ffxanim` lip-syncu.
+2. **Cieľová platforma (`PC / Xbox / PS5`):**
+   - **`PC (Windows)`** — štandardný Wwise Vorbis `.wem` pre PC.
+   - **`Xbox Series X|S`** — konzolový Wwise profil pre Xbox.
+   - **`PlayStation 5`** — konzolový Wwise profil pre PS5.
+3. **Metóda lip-syncu:**
+   - **`Auto (CK, potom LipGenerator)`** — pre vlastné `.esm/.esp` pluginy spustí `CreationKit.exe -GenerateLips` a pre základnú hru (`Starfield.esm`) alebo zvyšné repliky použije paralelný `LipGenerator.exe + ffxc.exe` na všetkých jadrách CPU.
